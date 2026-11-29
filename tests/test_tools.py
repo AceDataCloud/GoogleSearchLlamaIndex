@@ -51,3 +51,17 @@ def test_image_filters_and_empty_results(spec, respx_mock):
     with pytest.raises(ValueError, match="between 1 and 100"):
         spec.google_search("lake", page=0)
     assert endpoint.call_count == 1
+
+
+async def test_native_tool_schemas():
+    tool_spec = GoogleSearchToolSpec(api_token="fixture-application-key")
+    try:
+        tools = tool_spec.to_tool_list()
+        assert len(tools) == len(tool_spec.spec_functions)
+        for tool in tools:
+            schema = tool.metadata.get_parameters_dict()
+            assert schema["properties"]
+            assert not ({"api_token", "api_key", "token"} & schema["properties"].keys())
+    finally:
+        tool_spec.close()
+        await tool_spec.aclose()

@@ -1,7 +1,5 @@
 """Google Search native LlamaIndex tools."""
 
-from __future__ import annotations
-
 import os
 from typing import Any, Literal, get_args
 
